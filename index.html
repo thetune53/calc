@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конвертер физических величин</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101827, #192b43);
+    color: #fff;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #9caec4;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab {
+    flex: 1;
+    padding: 15px 5px;
+    border: none;
+    border-radius: 10px;
+    background: #25374e;
+    color: #b9c9dc;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.tab:hover {
+    background: #344c6b;
+}
+
+.tab.active {
+    background: #2878ed;
+    color: white;
+}
+
+.card {
+    background: #1d2c40;
+    border: 1px solid #354963;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 15px 40px #0004;
+}
+
+.card h2 {
+    margin-bottom: 25px;
+    font-size: 24px;
+}
+
+.field {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 9px;
+    color: #aebed1;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 15px;
+    background: #111e30;
+    color: white;
+    border: 1px solid #405570;
+    border-radius: 9px;
+    font-size: 17px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #368aff;
+}
+
+.swap {
+    display: block;
+    margin: 0 auto 20px;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: #2878ed;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.swap:hover {
+    background: #4590ff;
+    transform: rotate(180deg);
+    transition: .3s;
+}
+
+.result {
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 12px;
+    background: #102d4b;
+    border: 1px solid #2878ed;
+}
+
+.result-title {
+    color: #91a9c5;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.result-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #55a2ff;
+    overflow-wrap: anywhere;
+}
+
+.copy {
+    margin-top: 18px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2878ed;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.copy:hover {
+    background: #4590ff;
+}
+
+footer {
+    text-align: center;
+    color: #71849c;
+    margin-top: 30px;
+    font-size: 13px;
+}
+
+@media(max-width: 500px) {
+    header h1 {
+        font-size: 25px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .tab {
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>⚙ Конвертер величин</h1>
+    <p>Быстрый и точный перевод физических величин</p>
+</header>
+
+<div class="tabs">
+    <button class="tab active" onclick="setCategory('pressure', this)">
+        Давление
+    </button>
+
+    <button class="tab" onclick="setCategory('temperature', this)">
+        Температура
+    </button>
+
+    <button class="tab" onclick="setCategory('speed', this)">
+        Скорость
+    </button>
+</div>
+
+<div class="card">
+
+    <h2 id="title">Конвертер давления</h2>
+
+    <div class="field">
+        <label>Исходное значение</label>
+        <input type="number" id="value" value="1" step="any"
+        oninput="convert()">
+    </div>
+
+    <div class="field">
+        <label>Из единицы измерения</label>
+        <select id="from" onchange="convert()"></select>
+    </div>
+
+    <button class="swap" onclick="swapUnits()" title="Поменять местами">
+        ⇅
+    </button>
+
+    <div class="field">
+        <label>В единицу измерения</label>
+        <select id="to" onchange="convert()"></select>
+    </div>
+
+    <div class="result">
+        <div class="result-title">Результат преобразования</div>
+        <div class="result-value" id="result">100000 Па</div>
+        <button class="copy" onclick="copyResult()">
+            📋 Копировать результат
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    Конвертер физических величин © 2026
+</footer>
+
+</div>
+
+<script>
+
+const units = {
+
+pressure: {
+    title: "Конвертер давления",
+    values: {
+        "Па (Pa)": 1,
+        "кПа (kPa)": 1000,
+        "МПа (MPa)": 1000000,
+        "бар (bar)": 100000,
+        "атм (atm)": 101325,
+        "мм рт. ст. (mmHg)": 133.322387415,
+        "PSI (фунт/дюйм²)": 6894.757293168
+    }
+},
+
+temperature: {
+    title: "Конвертер температуры",
+    values: [
+        "°C",
+        "°F",
+        "K"
+    ]
+},
+
+speed: {
+    title: "Конвертер скорости",
+    values: {
+        "м/с": 1,
+        "км/ч": 1 / 3.6,
+        "мили/ч (mph)": 0.44704,
+        "узлы (knots)": 0.514444444,
+        "футы/с (ft/s)": 0.3048
+    }
+}
+
+};
+
+let currentCategory = "pressure";
+
+const fromSelect = document.getElementById("from");
+const toSelect = document.getElementById("to");
+const valueInput = document.getElementById("value");
+const resultElement = document.getElementById("result");
+
+function setCategory(category, button) {
+
+    currentCategory = category;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document.getElementById("title").textContent =
+        units[category].title;
+
+    const list = Object.keys(units[category].values).length
+        ? Object.keys(units[category].values)
+        : units[category].values;
+
+    fromSelect.innerHTML = "";
+    toSelect.innerHTML = "";
+
+    list.forEach(unit => {
+        fromSelect.add(new Option(unit, unit));
+        toSelect.add(new Option(unit, unit));
+    });
+
+    if (list.length > 1) {
+        toSelect.selectedIndex = 1;
+    }
+
+    convert();
+}
+
+function convertTemperature(value, from, to) {
+
+    let celsius;
+
+    if (from === "°C") {
+        celsius = value;
+    } else if (from === "°F") {
+        celsius = (value - 32) * 5 / 9;
+    } else {
+        celsius = value - 273.15;
+    }
+
+    if (to === "°C") return celsius;
+    if (to === "°F") return celsius * 9 / 5 + 32;
+    if (to === "K") return celsius + 273.15;
+}
+
+function convert() {
+
+    const value = Number(valueInput.value);
+    const from = fromSelect.value;
+    const to = toSelect.value;
+
+    if (valueInput.value.trim() === "" || !Number.isFinite(value)) {
+        resultElement.textContent = "Введите значение";
+        return;
+    }
+
+    let result;
+
+    if (currentCategory === "temperature") {
+
+        result = convertTemperature(value, from, to);
+
+    } else {
+
+        const factors = units[currentCategory].values;
+
+        result = value * factors[from] / factors[to];
+
+    }
+
+    if (!Number.isFinite(result)) {
+        resultElement.textContent = "Ошибка преобразования";
+        return;
+    }
+
+    const formatted = Number(result.toPrecision(12));
+
+    resultElement.textContent =
+        formatted.toLocaleString("ru-RU", {
+            maximumSignificantDigits: 12
+        }) + " " + to;
+}
+
+function swapUnits() {
+
+    const temp = fromSelect.value;
+
+    fromSelect.value = toSelect.value;
+    toSelect.value = temp;
+
+    convert();
+}
+
+function copyResult() {
+
+    const text = resultElement.textContent;
+
+    navigator.clipboard.writeText(text).then(() => {
+        alert("Результат скопирован!");
+    }).catch(() => {
+        alert("Не удалось скопировать результат");
+    });
+}
+
+// Запуск
+setCategory(
+    "pressure",
+    document.querySelector(".tab.active")
+);
+
+</script>
+
+</body>
+</html>
