@@ -3,472 +3,819 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Конвертер физических величин</title>
+
 <style>
-    :root {
-        --bg: #f0f4f8;
-        --card: #ffffff;
-        --primary: #2563eb;
-        --primary-dark: #1d4ed8;
-        --text: #1e293b;
-        --muted: #64748b;
-        --border: #cbd5e1;
-        --radius: 10px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --bg: #101827;
+    --card: #1c2a3d;
+    --input: #111d2e;
+    --border: #354963;
+    --accent: #3688f5;
+    --text: #ffffff;
+    --muted: #9eafc4;
+    --result: #102e4d;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101827, #192d46);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 35px 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab {
+    padding: 16px 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #25364c;
+    color: #b9c9dc;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.tab:hover {
+    background: #344c6b;
+}
+
+.tab.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 15px 40px #0004;
+}
+
+.card h2 {
+    font-size: 24px;
+    margin-bottom: 28px;
+}
+
+.field {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 15px;
+    background: var(--input);
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--accent);
+}
+
+select {
+    cursor: pointer;
+}
+
+select option {
+    background: #17263a;
+    color: white;
+}
+
+.swap {
+    display: block;
+    margin: 0 auto 20px;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.swap:hover {
+    transform: rotate(180deg);
+    background: #559bff;
+}
+
+.result {
+    margin-top: 28px;
+    padding: 24px;
+    border-radius: 12px;
+    background: var(--result);
+    border: 1px solid var(--accent);
+}
+
+.result-title {
+    color: #a4bad4;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.result-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #60aaff;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.copy {
+    margin-top: 20px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.copy:hover {
+    background: #559bff;
+}
+
+.note {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    color: #71849c;
+    margin-top: 30px;
+    font-size: 13px;
+}
+
+@media(max-width: 550px) {
     body {
-        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        padding: 20px;
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
+        padding: 20px 10px;
     }
-    .container {
-        width: 100%;
-        max-width: 760px;
-        background: var(--card);
-        border-radius: var(--radius);
-        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-        overflow: hidden;
+
+    header h1 {
+        font-size: 25px;
     }
-    header {
-        background: linear-gradient(135deg, var(--primary), #7c3aed);
-        color: #fff;
-        padding: 24px 28px;
-    }
-    header h1 { font-size: 1.5rem; font-weight: 600; }
-    header p { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
 
     .tabs {
-        display: flex;
-        flex-wrap: wrap;
-        border-bottom: 1px solid var(--border);
-        background: #f8fafc;
-    }
-    .tab-btn {
-        flex: 1 1 auto;
-        padding: 14px 12px;
-        border: none;
-        background: transparent;
-        font-size: 0.95rem;
-        font-weight: 500;
-        color: var(--muted);
-        cursor: pointer;
-        transition: all 0.2s;
-        border-bottom: 3px solid transparent;
-    }
-    .tab-btn:hover { color: var(--primary); background: #eef2ff; }
-    .tab-btn.active {
-        color: var(--primary);
-        border-bottom-color: var(--primary);
-        background: #fff;
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .panel { display: none; padding: 24px 28px 28px; }
-    .panel.active { display: block; animation: fade 0.25s ease; }
-    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .card {
+        padding: 20px;
+    }
 
-    .field { margin-bottom: 18px; }
-    .field label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: var(--muted);
-        margin-bottom: 6px;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
+    .card h2 {
+        font-size: 21px;
     }
-    .field select, .field input {
-        width: 100%;
-        padding: 11px 12px;
-        font-size: 1rem;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: #fff;
-        color: var(--text);
-        outline: none;
-        transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .field select:focus, .field input:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
-    }
-    .field input[readonly] { background: #f1f5f9; color: var(--muted); }
 
-    .swap-row {
-        display: flex;
-        justify-content: center;
-        margin: -6px 0 12px;
+    .result-value {
+        font-size: 23px;
     }
-    .swap-btn {
-        border: 1px solid var(--border);
-        background: #fff;
-        color: var(--primary);
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        font-size: 1.2rem;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .swap-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .hint {
-        font-size: 0.8rem;
-        color: var(--muted);
-        margin-top: 4px;
-    }
-    .result-badge {
-        display: inline-block;
-        margin-top: 8px;
-        background: #ecfdf5;
-        color: #047857;
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 0.85rem;
-        font-weight: 600;
-    }
-    @media (max-width: 520px) {
-        .panel { padding: 18px 16px 22px; }
-        header { padding: 18px; }
-        .tab-btn { font-size: 0.85rem; padding: 12px 8px; }
-    }
+}
 </style>
 </head>
-<body>
-<div class="container">
-    <header>
-        <h1>Конвертер физических величин</h1>
-        <p>Давление · Температура · Мощность · Скорость</p>
-    </header>
 
-    <div class="tabs">
-        <button class="tab-btn active" data-tab="pressure">Давление</button>
-        <button class="tab-btn" data-tab="temperature">Температура</button>
-        <button class="tab-btn" data-tab="power">Мощность</button>
-        <button class="tab-btn" data-tab="speed">Скорость</button>
+<body>
+
+<div class="container">
+
+<header>
+    <h1>⚙ Конвертер физических величин</h1>
+    <p>Точный перевод физических величин и единиц измерения</p>
+</header>
+
+<div class="tabs">
+
+    <button class="tab active"
+        onclick="setCategory('pressure', this)">
+        Давление
+    </button>
+
+    <button class="tab"
+        onclick="setCategory('temperature', this)">
+        Температура
+    </button>
+
+    <button class="tab"
+        onclick="setCategory('power', this)">
+        Мощность
+    </button>
+
+    <button class="tab"
+        onclick="setCategory('speed', this)">
+        Скорость
+    </button>
+
+</div>
+
+<div class="card">
+
+    <h2 id="title">Конвертер давления</h2>
+
+    <div class="field">
+
+        <label>Исходное значение</label>
+
+        <input
+            type="number"
+            id="value"
+            value="1"
+            step="any"
+            oninput="convert()"
+        >
+
     </div>
 
-    <!-- ДАВЛЕНИЕ -->
-    <section class="panel active" id="panel-pressure">
-        <div class="field">
-            <label for="pressure-value">Значение</label>
-            <input type="number" id="pressure-value" value="1" step="any">
-        </div>
-        <div class="field">
-            <label for="pressure-from">Из</label>
-            <select id="pressure-from"></select>
-        </div>
-        <div class="swap-row"><button class="swap-btn" data-swap="pressure" title="Поменять местами">⇅</button></div>
-        <div class="field">
-            <label for="pressure-to">В</label>
-            <select id="pressure-to"></select>
-        </div>
-        <div class="field">
-            <label for="pressure-result">Результат</label>
-            <input type="text" id="pressure-result" readonly>
-        </div>
-    </section>
+    <div class="field">
 
-    <!-- ТЕМПЕРАТУРА -->
-    <section class="panel" id="panel-temperature">
-        <div class="field">
-            <label for="temp-value">Значение</label>
-            <input type="number" id="temp-value" value="0" step="any">
-        </div>
-        <div class="field">
-            <label for="temp-from">Из</label>
-            <select id="temp-from"></select>
-        </div>
-        <div class="swap-row"><button class="swap-btn" data-swap="temp" title="Поменять местами">⇅</button></div>
-        <div class="field">
-            <label for="temp-to">В</label>
-            <select id="temp-to"></select>
-        </div>
-        <div class="field">
-            <label for="temp-result">Результат</label>
-            <input type="text" id="temp-result" readonly>
-        </div>
-    </section>
+        <label>Из единицы измерения</label>
 
-    <!-- МОЩНОСТЬ -->
-    <section class="panel" id="panel-power">
-        <div class="field">
-            <label for="power-value">Значение</label>
-            <input type="number" id="power-value" value="1" step="any">
-        </div>
-        <div class="field">
-            <label for="power-from">Из</label>
-            <select id="power-from"></select>
-        </div>
-        <div class="swap-row"><button class="swap-btn" data-swap="power" title="Поменять местами">⇅</button></div>
-        <div class="field">
-            <label for="power-to">В</label>
-            <select id="power-to"></select>
-        </div>
-        <div class="field">
-            <label for="power-result">Результат</label>
-            <input type="text" id="power-result" readonly>
-        </div>
-        <div class="hint">Пока доступна только одна единица — мегаватт (МВт).</div>
-    </section>
+        <select id="from" onchange="convert()"></select>
 
-    <!-- СКОРОСТЬ -->
-    <section class="panel" id="panel-speed">
-        <div class="field">
-            <label for="speed-value">Значение</label>
-            <input type="number" id="speed-value" value="1" step="any">
+    </div>
+
+    <button class="swap"
+        onclick="swapUnits()"
+        title="Поменять единицы местами">
+        ⇅
+    </button>
+
+    <div class="field">
+
+        <label>В единицу измерения</label>
+
+        <select id="to" onchange="convert()"></select>
+
+    </div>
+
+    <div class="result">
+
+        <div class="result-title">
+            Результат преобразования
         </div>
-        <div class="field">
-            <label for="speed-from">Из</label>
-            <select id="speed-from"></select>
+
+        <div class="result-value" id="result">
+            100000 Па
         </div>
-        <div class="swap-row"><button class="swap-btn" data-swap="speed" title="Поменять местами">⇅</button></div>
-        <div class="field">
-            <label for="speed-to">В</label>
-            <select id="speed-to"></select>
-        </div>
-        <div class="field">
-            <label for="speed-result">Результат</label>
-            <input type="text" id="speed-result" readonly>
-        </div>
-    </section>
+
+        <button class="copy" onclick="copyResult()">
+            📋 Копировать результат
+        </button>
+
+    </div>
+
+    <div class="note" id="note"></div>
+
+</div>
+
+<footer>
+    Конвертер физических величин © 2026
+</footer>
+
 </div>
 
 <script>
-/* ============================================================
-   СПРАВОЧНИКИ ЕДИНИЦ И КОЭФФИЦИЕНТЫ
-   ============================================================ */
 
-// ДАВЛЕНИЕ — все коэффициенты приводятся к паскалю (Па)
-const pressureUnits = {
-    "бар":                        { label: "бар", factor: 100000 },
-    "килопаскаль (кПа)":          { label: "килопаскаль (кПа)", factor: 1000 },
-    "гектопаскаль (гПа)":         { label: "гектопаскаль (гПа)", factor: 100 },
-    "мегапаскаль (МПа)":          { label: "мегапаскаль (МПа)", factor: 1000000 },
-    "миллибар":                   { label: "миллибар", factor: 100 },
-    "паскаль (Па)":               { label: "паскаль (Па)", factor: 1 },
-    "грамм силы на квадратный сантиметр (gf/cm²)": { label: "грамм силы на квадратный сантиметр (gf/cm²)", factor: 98.0665 },
-    "килограмм силы на квадратный сантиметр (kgf/cm²)": { label: "килограмм силы на квадратный сантиметр (kgf/cm²)", factor: 98066.5 },
-    "тонна силы на квадратный сантиметр": { label: "тонна силы на квадратный сантиметр", factor: 98066500 },
-    "килограмм силы на квадратный метр (kgf/m²)": { label: "килограмм силы на квадратный метр (kgf/m²)", factor: 9.80665 },
-    "тонна силы на квадратный метр": { label: "тонна силы на квадратный метр", factor: 9806.65 },
-    "ньютон на квадратный метр (N/m²)": { label: "ньютон на квадратный метр (N/m²)", factor: 1 },
-    "килоньютон на квадратный метр (kN/m²)": { label: "килоньютон на квадратный метр (kN/m²)", factor: 1000 },
-    "меганьютон на квадратный метр (MN/m²)": { label: "меганьютон на квадратный метр (MN/m²)", factor: 1000000 },
-    "ньютон на квадратный сантиметр (N/cm²)": { label: "ньютон на квадратный сантиметр (N/cm²)", factor: 10000 },
-    "ньютон на квадратный миллиметр (N/mm²)": { label: "ньютон на квадратный миллиметр (N/mm²)", factor: 1000000 }
-};
+// ==========================================
+// КОНСТАНТЫ
+// ==========================================
 
-// ТЕМПЕРАТУРА — преобразование через кельвин
-// toK: функция перевода значения в кельвин
-// fromK: функция перевода из кельвина
-const temperatureUnits = {
-    "градус Цельсия (°C)": {
-        label: "градус Цельсия (°C)",
-        toK: v => v + 273.15,
-        fromK: k => k - 273.15
+const PLANCK_TEMPERATURE = 1.416784e32;
+
+const KG_FORCE = 9.80665;
+const CALORIE = 4.184;
+
+
+// ==========================================
+// СПИСОК ЕДИНИЦ И КОЭФФИЦИЕНТЫ
+// Все коэффициенты приведены к базовой единице
+// ==========================================
+
+const units = {
+
+    // ======================================
+    // ДАВЛЕНИЕ (базовая единица Па)
+    // ======================================
+
+    pressure: {
+
+        title: "Конвертер давления",
+
+        base: "Па",
+
+        values: {
+
+            "бар": 100000,
+
+            "килопаскаль (кПа)": 1000,
+
+            "гектопаскаль (гПа)": 100,
+
+            "мегапаскаль (МПа)": 1000000,
+
+            "миллибар": 100,
+
+            "паскаль (Па)": 1,
+
+            "грамм силы на квадратный сантиметр (gf/cm²)": 98.0665,
+
+            "килограмм силы на квадратный сантиметр (kgf/cm²)": 98066.5,
+
+            "тонна силы на квадратный сантиметр": 98066500,
+
+            "килограмм силы на квадратный метр (kgf/m²)": 9.80665,
+
+            "тонна силы на квадратный метр": 9806.65,
+
+            "ньютон на квадратный метр (N/m²)": 1,
+
+            "килоньютон на квадратный метр (kN/m²)": 1000,
+
+            "меганьютон на квадратный метр (MN/m²)": 1000000,
+
+            "ньютон на квадратный сантиметр (N/cm²)": 10000,
+
+            "ньютон на квадратный миллиметр (N/mm²)": 1000000
+
+        }
+
     },
-    "градус Фаренгейта (°F)": {
-        label: "градус Фаренгейта (°F)",
-        toK: v => (v - 32) * 5 / 9 + 273.15,
-        fromK: k => (k - 273.15) * 9 / 5 + 32
+
+
+    // ======================================
+    // ТЕМПЕРАТУРА (базовая единица Кельвин)
+    // ======================================
+
+    temperature: {
+
+        title: "Конвертер температуры",
+
+        values: {
+
+            "градус Цельсия (°C)": {
+                toBase: v => v + 273.15,
+                fromBase: v => v - 273.15
+            },
+
+            "градус Фаренгейта (°F)": {
+                toBase: v => (v - 32) * 5 / 9 + 273.15,
+                fromBase: v => (v - 273.15) * 9 / 5 + 32
+            },
+
+            "кельвин (K)": {
+                toBase: v => v,
+                fromBase: v => v
+            },
+
+            "Градус Реомюра (°Re)": {
+                toBase: v => v * 1.25 + 273.15,
+                fromBase: v => (v - 273.15) * 0.8
+            },
+
+            "планковская температура (Θ)": {
+                toBase: v => v * PLANCK_TEMPERATURE,
+                fromBase: v => v / PLANCK_TEMPERATURE
+            }
+
+        }
+
     },
-    "кельвин (K)": {
-        label: "кельвин (K)",
-        toK: v => v,
-        fromK: k => k
+
+
+    // ======================================
+    // МОЩНОСТЬ (базовая единица Ватт)
+    // ======================================
+
+    power: {
+
+        title: "Конвертер мощности",
+
+        base: "Вт",
+
+        values: {
+
+            "мегаватт (МВт)": 1000000,
+
+            "киловатт (кВт)": 1000,
+
+            "ватт (Вт)": 1,
+
+            "вольт-ампер (В-А)": 1,
+
+            "гигакалорий в секунду": CALORIE * 1e9,
+
+            "килокалорий в секунду": CALORIE * 1000,
+
+            "калорий в секунду": CALORIE,
+
+            "гигакалорий в минуту": CALORIE * 1e9 / 60,
+
+            "килокалорий в минуту": CALORIE * 1000 / 60,
+
+            "калорий в минуту": CALORIE / 60,
+
+            "гигакалорий в час": CALORIE * 1e9 / 3600,
+
+            "килокалорий в час": CALORIE * 1000 / 3600,
+
+            "калорий в час": CALORIE / 3600,
+
+            "котловая лошадиная сила (hp(S))": 9809.5,
+
+            "электрическая лошадиная сила (hp(E))": 746,
+
+            "гидравлическая лошадиная сила": 745.699871582,
+
+            "механическая лошадиная сила (hp(I))": 745.699871582,
+
+            "метрическая лошадиная сила (hp(M))": 735.49875,
+
+            "килограмм-сила метр в секунду (кгс*м/с)": KG_FORCE,
+
+            "джоуль в секунду": 1,
+
+            "джоуль в минуту": 1 / 60,
+
+            "джоуль в час": 1 / 3600
+
+        }
+
     },
-    "Градус Реомюра (°Re)": {
-        label: "Градус Реомюра (°Re)",
-        toK: v => v * 5 / 4 + 273.15,
-        fromK: k => (k - 273.15) * 4 / 5
-    },
-    "планковская температура (Θ)": {
-        label: "планковская температура (Θ)",
-        // 1 планковская температура = 1.416784e32 K
-        toK: v => v * 1.416784e32,
-        fromK: k => k / 1.416784e32
+
+
+    // ======================================
+    // СКОРОСТЬ (базовая единица м/с)
+    // ======================================
+
+    speed: {
+
+        title: "Конвертер скорости",
+
+        base: "м/с",
+
+        values: {
+
+            "километр в секунду (км/с)": 1000,
+
+            "метр в секунду (м/с)": 1,
+
+            "километр в минуту": 1000 / 60,
+
+            "метр в минуту": 1 / 60,
+
+            "километр в час (км/ч)": 1 / 3.6,
+
+            "метр в час": 1 / 3600,
+
+            "миля в секунду": 1609.344,
+
+            "дюйм в минуту": 0.0254 / 60,
+
+            "миля в час (mph)": 0.44704
+
+        }
+
     }
+
 };
 
-// МОЩНОСТЬ — все коэффициенты приводятся к ватту (Вт)
-const powerUnits = {
-    "мегаватт (МВт)": { label: "мегаватт (МВт)", factor: 1000000 }
-};
 
-// СКОРОСТЬ — все коэффициенты приводятся к метру в секунду (м/с)
-const speedUnits = {
-    "метр в секунду (м/с)":       { label: "метр в секунду (м/с)", factor: 1 },
-    "километр в час (км/ч)":      { label: "километр в час (км/ч)", factor: 1000 / 3600 },
-    "миля в час (mph)":           { label: "миля в час (mph)", factor: 1609.344 / 3600 },
-    "узел (kn)":                  { label: "узел (kn)", factor: 1852 / 3600 },
-    "фут в секунду (ft/s)":       { label: "фут в секунду (ft/s)", factor: 0.3048 }
-};
+// ==========================================
+// ПЕРЕМЕННЫЕ
+// ==========================================
 
-/* ============================================================
-   ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-   ============================================================ */
+let currentCategory = "pressure";
 
-function populateSelect(select, units, defaultIndex = 0) {
-    select.innerHTML = "";
-    Object.keys(units).forEach((key, i) => {
-        const opt = document.createElement("option");
-        opt.value = key;
-        opt.textContent = units[key].label;
-        if (i === defaultIndex) opt.selected = true;
-        select.appendChild(opt);
+const fromSelect = document.getElementById("from");
+const toSelect = document.getElementById("to");
+
+const valueInput = document.getElementById("value");
+
+const resultElement = document.getElementById("result");
+const titleElement = document.getElementById("title");
+const noteElement = document.getElementById("note");
+
+
+// ==========================================
+// ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ
+// ==========================================
+
+function setCategory(category, button) {
+
+    currentCategory = category;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
     });
-}
 
-function formatNumber(num) {
-    if (!isFinite(num)) return "—";
-    if (num === 0) return "0";
-    const abs = Math.abs(num);
-    if (abs >= 1e15 || abs < 1e-9) return num.toExponential(6);
-    // до 10 значащих цифр, без лишних нулей
-    let s = num.toPrecision(10);
-    if (s.includes("e")) return s;
-    s = parseFloat(s).toString();
-    return s;
-}
+    button.classList.add("active");
 
-/* ============================================================
-   ДАВЛЕНИЕ
-   ============================================================ */
-const pressureFrom = document.getElementById("pressure-from");
-const pressureTo   = document.getElementById("pressure-to");
-const pressureVal  = document.getElementById("pressure-value");
-const pressureRes  = document.getElementById("pressure-result");
+    titleElement.textContent = units[category].title;
 
-populateSelect(pressureFrom, pressureUnits, 0);
-populateSelect(pressureTo,   pressureUnits, 5); // паскаль по умолчанию
+    fromSelect.innerHTML = "";
+    toSelect.innerHTML = "";
 
-function convertPressure() {
-    const v = parseFloat(pressureVal.value);
-    if (isNaN(v)) { pressureRes.value = ""; return; }
-    const from = pressureUnits[pressureFrom.value];
-    const to   = pressureUnits[pressureTo.value];
-    const pascals = v * from.factor;
-    const result = pascals / to.factor;
-    pressureRes.value = formatNumber(result);
-}
-[pressureVal, pressureFrom, pressureTo].forEach(el =>
-    el.addEventListener("input", convertPressure)
-);
-convertPressure();
+    const list = Object.keys(units[category].values);
 
-/* ============================================================
-   ТЕМПЕРАТУРА
-   ============================================================ */
-const tempFrom = document.getElementById("temp-from");
-const tempTo   = document.getElementById("temp-to");
-const tempVal  = document.getElementById("temp-value");
-const tempRes  = document.getElementById("temp-result");
+    list.forEach(unit => {
 
-populateSelect(tempFrom, temperatureUnits, 0);
-populateSelect(tempTo,   temperatureUnits, 1); // Фаренгейт по умолчанию
+        fromSelect.add(new Option(unit, unit));
 
-function convertTemperature() {
-    const v = parseFloat(tempVal.value);
-    if (isNaN(v)) { tempRes.value = ""; return; }
-    const from = temperatureUnits[tempFrom.value];
-    const to   = temperatureUnits[tempTo.value];
-    const kelvin = from.toK(v);
-    const result = to.fromK(kelvin);
-    tempRes.value = formatNumber(result);
-}
-[tempVal, tempFrom, tempTo].forEach(el =>
-    el.addEventListener("input", convertTemperature)
-);
-convertTemperature();
+        toSelect.add(new Option(unit, unit));
 
-/* ============================================================
-   МОЩНОСТЬ
-   ============================================================ */
-const powerFrom = document.getElementById("power-from");
-const powerTo   = document.getElementById("power-to");
-const powerVal  = document.getElementById("power-value");
-const powerRes  = document.getElementById("power-result");
-
-populateSelect(powerFrom, powerUnits, 0);
-populateSelect(powerTo,   powerUnits, 0);
-
-function convertPower() {
-    const v = parseFloat(powerVal.value);
-    if (isNaN(v)) { powerRes.value = ""; return; }
-    const from = powerUnits[powerFrom.value];
-    const to   = powerUnits[powerTo.value];
-    const watts = v * from.factor;
-    const result = watts / to.factor;
-    powerRes.value = formatNumber(result);
-}
-[powerVal, powerFrom, powerTo].forEach(el =>
-    el.addEventListener("input", convertPower)
-);
-convertPower();
-
-/* ============================================================
-   СКОРОСТЬ
-   ============================================================ */
-const speedFrom = document.getElementById("speed-from");
-const speedTo   = document.getElementById("speed-to");
-const speedVal  = document.getElementById("speed-value");
-const speedRes  = document.getElementById("speed-result");
-
-populateSelect(speedFrom, speedUnits, 0);
-populateSelect(speedTo,   speedUnits, 1); // км/ч по умолчанию
-
-function convertSpeed() {
-    const v = parseFloat(speedVal.value);
-    if (isNaN(v)) { speedRes.value = ""; return; }
-    const from = speedUnits[speedFrom.value];
-    const to   = speedUnits[speedTo.value];
-    const ms = v * from.factor;
-    const result = ms / to.factor;
-    speedRes.value = formatNumber(result);
-}
-[speedVal, speedFrom, speedTo].forEach(el =>
-    el.addEventListener("input", convertSpeed)
-);
-convertSpeed();
-
-/* ============================================================
-   ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
-   ============================================================ */
-document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
     });
-});
 
-/* ============================================================
-   КНОПКИ "ПОМЕНЯТЬ МЕСТАМИ"
-   ============================================================ */
-document.querySelectorAll(".swap-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        const type = btn.dataset.swap;
-        let fromSel, toSel, convertFn;
-        if (type === "pressure") { fromSel = pressureFrom; toSel = pressureTo; convertFn = convertPressure; }
-        if (type === "temp")     { fromSel = tempFrom;     toSel = tempTo;     convertFn = convertTemperature; }
-        if (type === "power")    { fromSel = powerFrom;    toSel = powerTo;    convertFn = convertPower; }
-        if (type === "speed")    { fromSel = speedFrom;    toSel = speedTo;    convertFn = convertSpeed; }
-        if (!fromSel) return;
-        const tmp = fromSel.value;
-        fromSel.value = toSel.value;
-        toSel.value = tmp;
-        convertFn();
+    if (list.length > 1) {
+        toSelect.selectedIndex = 1;
+    }
+
+    convert();
+
+}
+
+
+// ==========================================
+// ФОРМАТИРОВАНИЕ РЕЗУЛЬТАТА
+// ==========================================
+
+function formatNumber(number) {
+
+    if (number === 0) {
+        return "0";
+    }
+
+    if (!Number.isFinite(number)) {
+        return "Ошибка";
+    }
+
+    const abs = Math.abs(number);
+
+    if (abs >= 1e12 || abs < 1e-6) {
+
+        return number.toExponential(10)
+            .replace(".", ",");
+
+    }
+
+    return number.toLocaleString("ru-RU", {
+        maximumSignificantDigits: 12
     });
-});
+
+}
+
+
+// ==========================================
+// ПЕРЕСЧЕТ ВЕЛИЧИН
+// ==========================================
+
+function convert() {
+
+    const rawValue = valueInput.value;
+
+    if (rawValue.trim() === "") {
+
+        resultElement.textContent = "Введите значение";
+        noteElement.textContent = "";
+
+        return;
+
+    }
+
+    const value = Number(rawValue);
+
+    if (!Number.isFinite(value)) {
+
+        resultElement.textContent = "Некорректное значение";
+        return;
+
+    }
+
+    const from = fromSelect.value;
+    const to = toSelect.value;
+
+    let result;
+
+    const category = units[currentCategory];
+
+    // Температура
+
+    if (currentCategory === "temperature") {
+
+        const source = category.values[from];
+        const target = category.values[to];
+
+        const kelvin = source.toBase(value);
+
+        if (!Number.isFinite(kelvin) || kelvin < 0) {
+
+            resultElement.textContent = "Ниже абсолютного нуля";
+            noteElement.textContent = "";
+            return;
+
+        }
+
+        result = target.fromBase(kelvin);
+
+    }
+
+    // Остальные величины
+
+    else {
+
+        const factors = category.values;
+
+        result = value * factors[from] / factors[to];
+
+    }
+
+    if (!Number.isFinite(result)) {
+
+        resultElement.textContent = "Результат слишком велик";
+        return;
+
+    }
+
+    const formatted = formatNumber(result);
+
+    resultElement.textContent = formatted + " " + to;
+
+    // Примечания
+
+    if (currentCategory === "power" &&
+        (from.includes("вольт-ампер") || to.includes("вольт-ампер"))) {
+
+        noteElement.textContent =
+            "Примечание: 1 В·А приравнивается к 1 Вт только для коэффициента мощности, равного 1. Для реальной электрической цепи активная мощность зависит от коэффициента мощности.";
+
+    } else if (currentCategory === "temperature" &&
+        (from.includes("планковская") || to.includes("планковская"))) {
+
+        noteElement.textContent =
+            "Планковская температура: 1 Θ = 1,416784 × 10³² K.";
+
+    } else if (currentCategory === "power" &&
+        (from.includes("калорий") || to.includes("калорий") ||
+         from.includes("калорий") || to.includes("калорий"))) {
+
+        noteElement.textContent =
+            "Расчёт выполнен с использованием термохимической калории: 1 cal = 4,184 Дж.";
+
+    } else {
+
+        noteElement.textContent = "";
+
+    }
+
+}
+
+
+// ==========================================
+// ОБМЕН ЕДИНИЦ МЕСТАМИ
+// ==========================================
+
+function swapUnits() {
+
+    const temp = fromSelect.value;
+
+    fromSelect.value = toSelect.value;
+
+    toSelect.value = temp;
+
+    convert();
+
+}
+
+
+// ==========================================
+// КОПИРОВАНИЕ РЕЗУЛЬТАТА
+// ==========================================
+
+function copyResult() {
+
+    const text = resultElement.textContent;
+
+    if (!text || text === "Введите значение") {
+        return;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        navigator.clipboard.writeText(text)
+            .then(() => showCopied())
+            .catch(() => fallbackCopy(text));
+
+    } else {
+
+        fallbackCopy(text);
+
+    }
+
+}
+
+function fallbackCopy(text) {
+
+    const textarea = document.createElement("textarea");
+
+    textarea.value = text;
+
+    document.body.appendChild(textarea);
+
+    textarea.select();
+
+    try {
+
+        document.execCommand("copy");
+
+        showCopied();
+
+    } catch (e) {
+
+        alert("Не удалось скопировать результат");
+
+    }
+
+    textarea.remove();
+
+}
+
+function showCopied() {
+
+    const button = document.querySelector(".copy");
+
+    const oldText = button.textContent;
+
+    button.textContent = "✓ Скопировано";
+
+    setTimeout(() => {
+
+        button.textContent = oldText;
+
+    }, 1500);
+
+}
+
+
+// ==========================================
+// ЗАПУСК
+// ==========================================
+
+setCategory(
+    "pressure",
+    document.querySelector(".tab.active")
+);
+
 </script>
+
 </body>
 </html>
